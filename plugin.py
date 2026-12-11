@@ -20,13 +20,28 @@ from dashhub.api import Plugin, action, field
 CLIENT = {"ET-Client-Name": "08robfin-dashhub-entur"}
 GRAPHQL = "https://api.entur.io/journey-planner/v3/graphql"
 STOP = re.compile(r"NSR:StopPlace:\d+\Z")
+DEPARTURE_LIMIT = 100
+
+
+def stop_field(key, label):
+    return field(key, label, kind="remote", url="/p/entur/stops?q={query}",
+                 debounce=300, min_chars=2, help="entur.stop_help")
+
+
+def journey_fields(origin="from", destination="to"):
+    return [
+        field("title", "entur.journey_name"),
+        stop_field(origin, "entur.from"),
+        stop_field(destination, "entur.to"),
+        field("bus_only", "entur.bus_only", kind="bool", default=False),
+    ]
 
 DEPARTURES = """
 query Departures($stop: String!) {
   stopPlace(id: $stop) {
     id name
-    estimatedCalls(timeRange: 86400, numberOfDepartures: 1000,
-      numberOfDeparturesPerLineAndDestinationDisplay: 1000, includeCancelledTrips: true) {
+    estimatedCalls(timeRange: 7200, numberOfDepartures: 100,
+      numberOfDeparturesPerLineAndDestinationDisplay: 100, includeCancelledTrips: true) {
       aimedDepartureTime expectedDepartureTime realtime cancellation
       destinationDisplay { frontText }
       quay { publicCode }
@@ -38,6 +53,8 @@ query Departures($stop: String!) {
 JOURNEYS = """
 query Journeys($from: Location!, $to: Location!, $modes: Modes) {
   trip(from: $from, to: $to, numTripPatterns: 20, modes: $modes) {
+    fromPlace { name }
+    toPlace { name }
     routingErrors { code description }
     tripPatterns {
       expectedStartTime expectedEndTime duration
@@ -58,9 +75,9 @@ def timestamp(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
 
 
-def validate_stop(value):
+def validate_stop(value, translate=str):
     if not isinstance(value, str) or not STOP.fullmatch(value):
-        raise ValueError("Choose a stop in the editor.")
+        raise ValueError(translate("entur.choose_stop_error"))
     return value
 
 
@@ -73,10 +90,10 @@ def journey_url(origin, destination, departure=None, bus_only=False):
     return "https://entur.no/travel-result?" + urlencode(params)
 
 
-def normalize_departures(data):
+def normalize_departures(data, translate=str):
     stop = data.get("stopPlace")
     if not stop:
-        raise ValueError("This stop is no longer available. Choose another stop in the editor.")
+        raise ValueError(translate("entur.stop_unavailable"))
     items = []
     for call in stop.get("estimatedCalls") or []:
         service = call.get("serviceJourney") or {}
@@ -97,14 +114,14 @@ def normalize_departures(data):
     items.sort(key=lambda item: item["departure"])
     return {"stop": stop["id"], "name": stop["name"], "items": items,
             "url": "https://entur.no/nearby-stop-place-detail?" + urlencode({"id": stop["id"]}),
-            "limited": len(items) >= 1000, "updated": time.time()}
+            "limited": len(items) >= DEPARTURE_LIMIT, "updated": time.time()}
 
 
-def normalize_journeys(data, origin, destination, bus_only=False):
+def normalize_journeys(data, origin, destination, bus_only=False, translate=str):
     trip = data.get("trip") or {}
     patterns = trip.get("tripPatterns") or []
     if not patterns and trip.get("routingErrors"):
-        raise ValueError("No route could be planned between these stops. Try another stop or transport filter.")
+        raise ValueError(translate("entur.route_unavailable"))
     items = []
     for pattern in patterns:
         legs = []
@@ -112,6 +129,7 @@ def normalize_journeys(data, origin, destination, bus_only=False):
             line = leg.get("line") or {}
             legs.append({
                 "mode": leg.get("mode"), "line": line.get("publicCode") or line.get("name"),
+                "lineName": line.get("name", ""),
                 "from": (leg.get("fromPlace") or {}).get("name", ""),
                 "to": (leg.get("toPlace") or {}).get("name", ""),
                 "platform": ((leg.get("fromPlace") or {}).get("quay") or {}).get("publicCode", ""),
@@ -125,7 +143,9 @@ def normalize_journeys(data, origin, destination, bus_only=False):
                       "legs": legs, "realtime": any(leg["realtime"] for leg in transit),
                       "url": journey_url(origin, destination, start, bus_only)})
     items.sort(key=lambda item: (item["departure"], item["arrival"]))
-    return {"items": items, "updated": time.time(), "url": journey_url(origin, destination, bus_only=bus_only)}
+    return {"items": items, "updated": time.time(), "url": journey_url(origin, destination, bus_only=bus_only),
+            "from_name": (trip.get("fromPlace") or {}).get("name", ""),
+            "to_name": (trip.get("toPlace") or {}).get("name", "")}
 
 
 class Entur(Plugin):
@@ -137,23 +157,43 @@ class Entur(Plugin):
     private_storage = True
     widgets = [
         dict(type="entur.departures", label="entur.departures", icon="clock", w=8, h=6, may=["entur.open"], fields=[
-            field("title", "entur.board_title", help="entur.setup_help"),
+            field("title", "entur.board_title"),
+            stop_field("stop", "entur.stop"),
+            field("lines", "entur.lines", kind="remote", multi=True, url="/p/entur/lines?stop={stop}", help="entur.lines_help"),
         ]),
-        dict(type="entur.journey", label="entur.journey", icon="branch", w=8, h=6, may=["entur.open"], fields=[
-            field("title", "entur.journey_name", help="entur.setup_help"),
-        ]),
+        dict(type="entur.journey", label="entur.journey", icon="branch", w=8, h=6, may=["entur.open"], fields=journey_fields()),
         dict(type="entur.journeys", label="entur.journeys", icon="list", w=8, h=6, may=["entur.open"], fields=[
-            field("title", "entur.list_title", help="entur.setup_help"),
+            field("title", "entur.list_title", help="entur.journeys_help"),
+            field("journeys", "entur.journeys", kind="actions", help="entur.journeys_help"),
         ]),
     ]
 
     async def start(self):
         self.cache = OrderedDict()
-        self.request_lock = asyncio.Lock()
+        self.request_locks = {}
+        # Reading, decompressing and indexing the catalogues never blocks the server loop.
+        await asyncio.to_thread(self.load_catalogues)
+
+    def load_catalogues(self):
+        self.stop_search_index
+        self.line_catalogue
+        self.stop_index
+
+    @cached_property
+    def line_catalogue(self):
+        return json.loads(gzip.decompress((self.folder / "line-catalog.json.gz").read_bytes()))
+
+    @cached_property
+    def stop_index(self):
+        return {ident: (name, lat, lon) for normal, ident, name, lat, lon, duplicate in self.stop_search_index}
 
     @cached_property
     def stop_catalogue(self):
         return json.loads(gzip.decompress((self.folder / "stop-catalog.json.gz").read_bytes()))
+
+    @cached_property
+    def stop_localities(self):
+        return json.loads(gzip.decompress((self.folder / "stop-localities.json.gz").read_bytes()))
 
     @staticmethod
     def fold(value):
@@ -161,52 +201,70 @@ class Entur(Plugin):
 
     @cached_property
     def stop_search_index(self):
-        counts = {}
-        for ident, name, lat, lon in self.stop_catalogue:
-            counts[name] = counts.get(name, 0) + 1
-        return [(self.fold(name), ident, name, lat, lon, counts[name] > 1)
+        rows = [(ident, f"{name}, {self.stop_localities[ident]}" if ident in self.stop_localities else name, lat, lon)
                 for ident, name, lat, lon in self.stop_catalogue]
+        counts = {}
+        for ident, name, lat, lon in rows:
+            counts[name] = counts.get(name, 0) + 1
+        return [(self.fold(name).replace(",", ""), ident, name, lat, lon, counts[name] > 1)
+                for ident, name, lat, lon in rows]
 
     async def cached(self, key, ttl, fetch):
-        # One shared lock also prevents duplicate upstream requests from several screens.
-        async with self.request_lock:
+        def fresh():
             hit = self.cache.get(key)
             if hit and time.monotonic() - hit[0] < ttl:
                 self.cache.move_to_end(key)
-                return hit[1]
-            value = await fetch()
-            self.cache[key] = (time.monotonic(), value)
-            self.cache.move_to_end(key)
-            while len(self.cache) > 128:
-                self.cache.popitem(last=False)
-            return value
+                return hit
+            return None
+        hit = fresh()
+        if hit:
+            return hit[1]
+        lock, users = self.request_locks.get(key, (asyncio.Lock(), 0))
+        self.request_locks[key] = (lock, users + 1)
+        try:
+            async with lock:
+                hit = fresh()
+                if hit:
+                    return hit[1]
+                value = await fetch()
+                self.cache[key] = (time.monotonic(), value)
+                self.cache.move_to_end(key)
+                while len(self.cache) > 128:
+                    self.cache.popitem(last=False)
+                return value
+        finally:
+            _, users = self.request_locks[key]
+            if users == 1:
+                del self.request_locks[key]
+            else:
+                self.request_locks[key] = (lock, users - 1)
 
     async def graphql(self, query, variables):
         async with self.http.post(GRAPHQL, headers=CLIENT, json={"query": query, "variables": variables}) as response:
             response.raise_for_status()
             result = await response.json()
         if result.get("errors") or not result.get("data"):
-            raise RuntimeError("Entur could not answer this request. Please try again later.")
+            raise RuntimeError(self.t("entur.api_error"))
         return result["data"]
 
     async def departures(self, stop):
-        stop = validate_stop(stop)
+        stop = validate_stop(stop, self.t)
         async def fetch():
-            return normalize_departures(await self.graphql(DEPARTURES, {"stop": stop}))
+            return normalize_departures(await self.graphql(DEPARTURES, {"stop": stop}), self.t)
         return await self.cached(("departures", stop), 30, fetch)
 
     async def journeys(self, origin, destination, bus_only=False):
-        origin, destination = validate_stop(origin), validate_stop(destination)
+        origin, destination = validate_stop(origin, self.t), validate_stop(destination, self.t)
         if origin == destination:
-            raise ValueError("Choose two different stops in the editor.")
+            raise ValueError(self.t("entur.different_stops"))
         async def fetch():
             modes = {"transportModes": [{"transportMode": "bus"}]} if bus_only else None
             data = await self.graphql(JOURNEYS, {"from": {"place": origin}, "to": {"place": destination}, "modes": modes})
-            return normalize_journeys(data, origin, destination, bus_only)
+            return normalize_journeys(data, origin, destination, bus_only, self.t)
         return await self.cached(("journeys", origin, destination, bus_only), 30, fetch)
 
     async def search(self, query):
-        query = self.fold(query.strip()[:120])
+        query = self.fold(query.strip()[:120]).replace(",", "")
         if len(query) < 2:
             return []
         matches = [(0 if normal == query else 1 if normal.startswith(query) else 2, normal, ident, name, lat, lon, duplicate)
@@ -221,14 +279,22 @@ class Entur(Plugin):
     ])
     async def open_on_pc(self, stop="", origin="", destination="", departure=None, bus_only=False):
         if stop:
-            url = "https://entur.no/nearby-stop-place-detail?" + urlencode({"id": validate_stop(stop)})
+            url = "https://entur.no/nearby-stop-place-detail?" + urlencode({"id": validate_stop(stop, self.t)})
         else:
-            stamp = None if departure in (None, "") else float(departure)
+            try:
+                stamp = None if departure in (None, "") else float(departure)
+            except (ValueError, TypeError):
+                raise ValueError(self.t("entur.invalid_departure")) from None
             if stamp is not None and (not math.isfinite(stamp) or not 0 <= stamp <= 4102444800):
-                raise ValueError("Invalid departure time.")
-            url = journey_url(validate_stop(origin), validate_stop(destination), stamp, bool(bus_only))
+                raise ValueError(self.t("entur.invalid_departure"))
+            url = journey_url(validate_stop(origin, self.t), validate_stop(destination, self.t), stamp, bool(bus_only))
         if not await asyncio.to_thread(webbrowser.open, url):
             raise RuntimeError(self.t("entur.open_failed"))
+
+    @action("journey", "entur.journey_entry", icon="branch", fields=journey_fields("origin", "destination"))
+    async def journey_entry(self, title="", origin="", destination="", bus_only=False,
+                            origin_label="", destination_label=""):
+        await self.open_on_pc(origin=origin, destination=destination, bus_only=bus_only)
 
     def routes(self):
         return [("GET", "stops", self.stop_route), ("GET", "lines", self.lines_route),
@@ -244,15 +310,21 @@ class Entur(Plugin):
             return web.json_response({"error": self.t("entur.api_error")}, status=502)
 
     async def stop_route(self, req):
-        return await self.respond(lambda: self.search(req.query.get("q", "")))
+        async def get():
+            if "ids" in req.query:
+                ids = dict.fromkeys(req.query["ids"].split(",")[:128])
+                return [{"value": ident, "label": self.stop_index[ident][0]} for ident in ids if ident in self.stop_index]
+            return await self.search(req.query.get("q", ""))
+        return await self.respond(get)
 
     async def lines_route(self, req):
         async def get():
-            if not req.query.get("stop"):
+            stop = req.query.get("stop", "")
+            if not stop:
                 return []
-            data = await self.departures(req.query["stop"])
-            lines = {item["lineId"]: {"value": item["lineId"], "label": item["line"]} for item in data["items"]}
-            return sorted(lines.values(), key=lambda line: line["label"])
+            rows = [{"value": ident, "label": f"{code} · {name}".strip(" ·"), "group": ident.split(":")[0]}
+                    for ident, code, name, mode, stops in self.line_catalogue if not stop or stop in stops]
+            return sorted(rows, key=lambda row: (row["group"], self.fold(row["label"])))
         return await self.respond(get)
 
     async def departures_route(self, req):

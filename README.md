@@ -4,6 +4,10 @@ Norwegian stop departures and journey alternatives on your DashHub screen. Confi
 
 This is an independent community extension, not an official Entur product. No login or API key is needed.
 
+## Requirements
+
+Entur 1.1.0 requires **DashHub 0.3.7 or newer** for native stop search in the editor. Upgrade DashHub before installing this version. People using DashHub 0.3.6 should keep Entur 1.0.3; the marketplace uses `dashhub.json` to offer a compatible version.
+
 ## Screenshots
 
 Browser previews with live Entur responses: Nest Hub proportions at 1024 × 600, and phone portrait at 390 × 844. These are viewport captures, not physical-device photographs.
@@ -30,20 +34,22 @@ Browser previews with live Entur responses: Nest Hub proportions at 1024 × 600,
 
 ## Install
 
-Use DashHub 0.3.6 or later. Download the ZIP from [the latest release](https://github.com/08Robfin/dashhub-entur/releases/latest). Copy the `entur` folder into `%APPDATA%\com.dashhub.desktop\extensions\` on Windows, then restart the server from the DashHub tray menu. The result should be `extensions/entur/plugin.py`.
+Use DashHub 0.3.7 or later and download the ZIP from [the latest release](https://github.com/08Robfin/dashhub-entur/releases/latest). Copy the `entur` folder into `%APPDATA%\com.dashhub.desktop\extensions\` on Windows, then restart the server from the DashHub tray menu. The result should be `extensions/entur/plugin.py`.
 
 Alternatively, import the extension ZIP using Editor, Extensions, Install from ZIP, if that option is present in your DashHub version.
 
-Add an Entur widget from the editor library. In the editor, tap the Configure button at the top of the widget.
+Add an Entur widget from the editor library, select it, and use the Content panel.
 
-1. Search and select each stop in its single dropdown field.
-2. For a stop board, leave Only these lines empty to show every line, or select the lines you want.
-3. For a journey, choose From and To and optionally enable Buses only.
-4. For saved journeys, use Add journey. Edit one journey at a time, then save the list. Add the return direction separately.
+1. Open the Stop, From or To dropdown, type at least two characters, and select a matching stop. Each field searches directly; there is no separate search box or line selection step.
+2. For a stop board, leave Only these lines empty to show every line at that stop, or select one or more line filters.
+3. For a journey, choose From and To and optionally enable Buses only. Journeys can include transfers and other lines.
+4. For saved journeys, choose Add an action under Saved journeys, then Entur and Saved journey. Configure one entry per journey. Add the return direction separately. Entries can be collapsed, reordered or removed using DashHub's normal controls.
 
-Configure appears only in the editor. Configured widgets also show live data in the editor preview. Existing widgets keep their saved stops and journeys.
+All changes use DashHub's normal editor saving and undo history. Configured widgets also show live data in the editor preview. Existing widgets keep displaying their saved stops and journeys; to edit an older saved list, recreate its entries in the Saved journeys field.
 
 Stop selection covers Norwegian stop places. This version does not accept street addresses as journey endpoints.
+
+Stops with the same name include their municipality, such as Universitetet, Kristiansand and Universitetet, Grimstad. These names are bundled from Entur's official stop register, so displaying them makes no extra network requests. Coordinates are shown only if names still coincide within a municipality.
 
 ## Screens and layout
 
@@ -61,15 +67,34 @@ Journey navigation uses instant buttons without bounce or ripple effects. Recent
 
 Live estimates are marked **Live**, timetable times **Scheduled**, and cancelled departures **Cancelled**. Failed requests leave the last data visible with a connection warning. Data older than 150 seconds is explicitly marked out of date. Already departed items are removed from the displayed list.
 
-The stop board requests the next 24 hours, up to 1,000 departures. The line picker contains lines found in that window. A trip search requests up to 20 alternatives, but Entur may return fewer within its search window. Use See more alternatives on entur.no to continue there.
+The stop board requests the next two hours, up to 100 departures. Stop searches return at most 40 matches after a 300 ms pause in typing. Searches shorter than two characters return nothing; the full stop catalogue is never sent to the editor. DashHub cancels outdated search requests and keeps selected names in its normal saved label fields. The line picker uses a bundled catalogue, so configuration makes no requests to Entur. Each cache entry has its own lock; slow requests never hold up other cached boards. Catalogues are loaded in a worker thread during plugin startup. A trip search requests up to 20 alternatives, but Entur may return fewer within its search window. Use See more alternatives on entur.no to continue there.
+
+## Languages
+
+Widget text, editor labels, help, time units and validation messages have translations for all 16 languages offered by DashHub 0.3.7: English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Japanese, Chinese, Korean, Indonesian and Norwegian Bokmål. Tests check matching keys and placeholders in every file. The language choices available in your installation still depend on its DashHub version.
+
+Norwegian Bokmål is available in DashHub 0.3.7. Entur follows the language selected in DashHub and needs no separate language setting. Stop names, municipality names and line names come from Entur and are kept as supplied. Custom widget and journey titles are your own text and are not translated; leave a journey title empty to use the translated automatic name.
+
+Compatibility was checked against upstream commit [9d68f24](https://github.com/alexistb2904/DashHub/commit/9d68f24), including the latest Norwegian updates and native search fields. The checks load the host's actual Python and frontend translation modules and exercise all 16 Entur catalogues, editor and action labels, widget text, journey durations and countdowns, and validation errors. Frontend checks run with isolated hook doubles; they do not replace device testing.
+
+To repeat these checks with a DashHub source checkout (install its normal Python and web dependencies first):
+
+```sh
+python tests/check_host.py /path/to/DashHub
+node tests/check_frontend_host.mjs /path/to/DashHub /path/to/DashHub/web
+```
+
+The frontend check requires Node 22.13 or newer. These checks also detect a newly offered host language without a matching Entur catalogue.
 
 ## Privacy and data
 
-Stop-name searches use the bundled catalogue locally. The extension sends selected stop IDs to `api.entur.io` over verified HTTPS to fetch departures and journeys. It identifies itself with the public `ET-Client-Name: 08robfin-dashhub-entur` header; that value is an application identifier, not a credential. Widget choices are stored in your normal DashHub deck. Other screens you authorize to view that deck can see those choices.
+Stop and line searches use bundled catalogues locally. The extension sends selected stop IDs to `api.entur.io` over verified HTTPS to fetch departures and journeys. It identifies itself with the public `ET-Client-Name: 08robfin-dashhub-entur` header; that value is an application identifier, not a credential. Widget choices are stored in your normal DashHub deck. Other screens you authorize to view that deck can see those choices.
 
 There are no analytics, API keys, downloaded runtime dependencies, or arbitrary external URLs accepted by the backend. Opening Entur on the host PC sends the selected stops and departure time to `entur.no`.
 
-Data is supplied by [Entur's open services](https://developer.entur.no/docs/open-services/journey-planner), under NLOD. The compressed stop catalogue is generated from Journey Planner data, with its source and snapshot date recorded in `stop-catalog-source.json`. `python scripts/build_stop_catalog.py` regenerates it from the provider data before a release; stop names are not maintained by hand. Journey planning uses Journey Planner v3. Service disruptions beyond cancellations and departure delays are not included in this version.
+Data is supplied by [Entur's open services](https://developer.entur.no/docs/open-services/journey-planner), under NLOD. The compressed stop and line catalogues are generated from Journey Planner data, with its source and snapshot date recorded in `stop-catalog-source.json`. `python scripts/build_stop_catalog.py` regenerates them from the provider data before a release; stop names are not maintained by hand. Journey planning uses Journey Planner v3. Service disruptions beyond cancellations and departure delays are not included in this version.
+
+`python scripts/build_stop_localities.py` refreshes the duplicate-name municipalities from Entur's official current-stop NeTEx export. This larger download and XML parsing happen only when maintaining the plugin; the installed extension reads a small compressed lookup during its background startup load.
 
 ## Publishing
 

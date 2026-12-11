@@ -11,53 +11,8 @@
 .entur-empty .icon { position:static; flex:none; }
 .entur-empty strong { color:var(--text); font-weight:600; }
 .entur-empty p { max-width:32ch; margin:0; line-height:1.5; }
-.entur-panel .entur-setup { position:relative; flex:none; pointer-events:auto; padding:7px 10px; min-height:34px; border-radius:7px; color:var(--text); background:var(--raise); font-size:12px; }
-.entur-panel .entur-setup:focus-visible { outline:2px solid var(--accent-hi); }
-.entur-config { pointer-events:auto; margin:auto; padding:0; width:min(620px,94vw); max-height:88dvh; overflow:hidden; border:1px solid var(--line); border-radius:16px; color:var(--text); background:var(--tile); font:14px/1.4 inherit; text-align:left; box-shadow:0 16px 70px #0005; }
-.entur-config::backdrop { background:#0007; }
-.entur-config[open] { display:flex; flex-direction:column; }
-.entur-config > header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:20px; border-bottom:1px solid var(--line); }
-.entur-config h2 { font-size:18px; font-weight:600; margin:0; }
-.entur-config h3 { font-size:14px; font-weight:600; margin:0 0 16px; }
-.entur-config > header p { margin:5px 0 0; color:var(--text-2); font-size:13px; }
-.entur-config-body { min-height:0; overflow:auto; padding:20px; display:flex; flex-direction:column; gap:20px; overscroll-behavior:contain; }
-.entur-config button { color:var(--text); background:var(--raise); border-radius:8px; padding:9px 13px; min-height:40px; font-family:inherit; border:1px solid var(--line); }
-.entur-config button:disabled { opacity:.5; cursor:default; }
-.entur-config button:focus-visible,.entur-config input:focus-visible { outline:2px solid var(--accent-hi); outline-offset:2px; }
-.entur-config .entur-primary { color:var(--on-accent); background:var(--accent); border-color:transparent; }
-.entur-config > footer,.entur-config-actions { display:flex; justify-content:flex-end; gap:8px; }
-.entur-config > footer { padding:14px 20px; border-top:1px solid var(--line); }
-.entur-config .entur-field { display:flex; flex-direction:column; gap:7px; min-width:0; font-size:13px; }
-.entur-config input:not([type=checkbox]) { width:100%; min-width:0; padding:11px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:16px; color:var(--text); background:var(--raise); }
-.entur-stop-picker { position:relative; }
-.entur-stop-results { max-height:230px; overflow:auto; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:8px; background:var(--raise); }
-.entur-stop-results button { flex:none; width:100%; border:0; border-radius:0; text-align:left; font-size:13px; background:transparent; }
-.entur-stop-results button.entur-option-active { background:var(--tile); }
-.entur-stop-results p { margin:0; padding:12px; color:var(--text-2); font-size:12px; }
-.entur-stop-results small { display:block; font-size:11px; color:var(--text-2); }
 .entur-panel button.entur-itinerary { width:100%; background:transparent; text-align:left; border:0; border-radius:0; }
 .entur-panel button.entur-entur { width:calc(100% - 32px); background:var(--raise); }
-.entur-endpoints { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.entur-route-form { display:flex; flex-direction:column; gap:16px; }
-.entur-check { display:flex; align-items:center; gap:9px; font-size:13px; }
-.entur-check input { width:18px; height:18px; accent-color:var(--accent); }
-.entur-line-filter { border:0; padding:0; margin:0; }
-.entur-line-filter legend { font-size:13px; }
-.entur-line-filter p { color:var(--text-2); font-size:12px; margin:5px 0 10px; }
-.entur-filter-chips { display:flex; flex-wrap:wrap; gap:6px; }
-.entur-filter-chips button[aria-pressed=true] { background:var(--accent); color:var(--on-accent); }
-.entur-config-routes { display:flex; flex-direction:column; gap:0; }
-.entur-config-route { display:flex; align-items:center; gap:8px; padding:12px 0; border-bottom:1px solid var(--line); }
-.entur-config-route > div { flex:1; min-width:0; }
-.entur-config-route strong,.entur-config-route small { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.entur-config-route strong { font-size:13px; font-weight:600; }
-.entur-config-route small { font-size:12px; color:var(--text-2); margin-top:4px; }
-.entur-config .entur-add-route { align-self:flex-start; }
-.entur-route-card { padding:16px; border:1px solid var(--line); border-radius:10px; }
-.entur-config-actions { margin-top:16px; }
-.entur-config .entur-config-privacy { color:var(--text-2); font-size:11px; margin:0; }
-.entur-config-error { color:var(--text); padding:10px; border:1px solid var(--line); border-radius:8px; }
-@media (max-width:520px) { .entur-endpoints { grid-template-columns:1fr; } .entur-config > header,.entur-config-body { padding:16px; } }
 .entur-heading h2 { margin:0; font-size:calc(14px * var(--ts, 1)); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .entur-heading p { margin:4px 0 0; color:var(--text-2); font-size:calc(12px * var(--ts, 1)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .entur-panel .entur-icon { position:relative; inset:auto; width:44px!important; height:44px!important; min-width:44px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:12px; background:var(--raise); }
@@ -90,7 +45,6 @@
 .entur-note { padding:0 16px; font-size:calc(11px * var(--ts, 1)); color:var(--text-2); }
 .entur-entur { margin:12px 16px; padding:12px; min-height:44px; text-align:center; color:var(--text); background:var(--raise); border-radius:10px; text-decoration:none; font-size:calc(13px * var(--ts, 1)); }
 .entur-row:focus-visible,.entur-itinerary:focus-visible,.entur-entur:focus-visible,.entur-saved:focus-visible { outline:2px solid var(--accent-hi); outline-offset:-3px; }
-@media (hover:hover) and (pointer:fine) { .entur-row:hover,.entur-itinerary:hover,.entur-saved:hover { background:var(--raise); } }
 @container (max-width:280px) { .entur-header { padding:10px; } .entur-row,.entur-saved { padding:10px; gap:8px; } .entur-line { min-width:32px; font-size:calc(14px * var(--ts, 1)); } .entur-time { font-size:calc(15px * var(--ts, 1)); } .entur-leg-details { display:none; } .entur-destination strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .entur-saved-icon { display:none; } .entur-itinerary-top { flex-wrap:wrap; } }
 @container (max-width:220px) {
   .entur-row { display:grid!important; grid-template-columns:minmax(0,1fr) auto; gap:6px 8px; min-height:78px; }
@@ -107,7 +61,6 @@
   .entur-panel .entur-saved { min-height:64px; }
   .entur-saved .entur-destination strong { font-size:calc(13px * var(--ts, 1)); }
   .entur-saved > .icon { flex:none; width:16px; }
-  .entur-header:has(.entur-icon) { gap:4px; padding:8px 6px; }
   .entur-panel .entur-icon { width:36px!important; height:36px!important; min-width:36px; }
 }
 @container (max-height:180px) {
@@ -132,3 +85,23 @@
   .entur-itinerary-top b { font-size:calc(12px * var(--ts, 1)); }
   .entur-itinerary-top { gap:6px; }
 }
+
+/* Keep navigation headers the same height, with or without Back. */
+.entur-header { height:calc(65px * var(--ts, 1)); padding:10px 12px; }
+.entur-panel button.entur-itinerary { display:flex; flex-direction:row; align-items:center; gap:10px; min-height:64px; padding:9px 12px; border-bottom:1px solid var(--line); }
+.entur-trip-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:7px; }
+.entur-trip-top,.entur-trip-bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
+.entur-trip-top { flex-wrap:wrap; justify-content:flex-start; align-items:baseline; gap:2px 4px; }
+.entur-trip-top strong { font-size:calc(14px * var(--ts, 1)); font-weight:600; white-space:nowrap; }
+.entur-duration { color:var(--text-2); font-size:calc(12px * var(--ts, 1)); white-space:nowrap; }
+.entur-legs { display:flex; flex-wrap:nowrap; align-items:center; gap:5px; min-width:0; overflow:hidden; }
+.entur-step,.entur-transport { display:inline-flex; align-items:center; gap:4px; min-width:0; flex-shrink:0; }
+.entur-step-separator { display:flex; color:var(--text-2); flex:none; }
+.entur-transport > svg { flex:none; color:var(--text-2); }
+.entur-leg { font-size:calc(12px * var(--ts, 1)); padding:2px 5px; min-width:24px; }
+.entur-leg-name { font-size:calc(11px * var(--ts, 1)); color:var(--text-2); max-width:12ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.entur-multi-leg .entur-leg-name { display:none; }
+.entur-panel button.entur-itinerary:active { background:var(--raise); }
+@container (max-width:360px) { .entur-leg-name { display:none; } }
+@container (max-width:180px) { .entur-trip-bottom { flex-wrap:wrap; } }
+@container (max-height:180px) { .entur-header { height:45px; padding:0 10px; } }

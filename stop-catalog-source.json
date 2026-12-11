@@ -1,7 +1,18 @@
 {
   "source": "https://api.entur.io/journey-planner/v3/graphql",
-  "query": "{stopPlaces {id name latitude longitude}}",
+  "queries": [
+    "{stopPlaces {id name latitude longitude}}",
+    "{lines {id publicCode name transportMode quays {stopPlace {id}}}}"
+  ],
   "licence": "NLOD",
-  "generated_at": "2026-12-11",
-  "stops": 56999
+  "generated_at": "2026-12-11T15:57:52.079544+00:00",
+  "stops": 56999,
+  "lines": 4670,
+  "localities": {
+    "source": "https://storage.googleapis.com/marduk-production/tiamat/Current_latest.zip",
+    "licence": "NLOD",
+    "generated_at": "2026-12-11T20:03:14.539177+00:00",
+    "stops": 15576,
+    "duplicate_stops": 15576
+  }
 }
