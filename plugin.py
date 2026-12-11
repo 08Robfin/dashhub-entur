@@ -75,9 +75,9 @@ def timestamp(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
 
 
-def validate_stop(value):
+def validate_stop(value, translate=str):
     if not isinstance(value, str) or not STOP.fullmatch(value):
-        raise ValueError("Choose a stop in the editor.")
+        raise ValueError(translate("entur.choose_stop_error"))
     return value
 
 
@@ -90,10 +90,10 @@ def journey_url(origin, destination, departure=None, bus_only=False):
     return "https://entur.no/travel-result?" + urlencode(params)
 
 
-def normalize_departures(data):
+def normalize_departures(data, translate=str):
     stop = data.get("stopPlace")
     if not stop:
-        raise ValueError("This stop is no longer available. Choose another stop in the editor.")
+        raise ValueError(translate("entur.stop_unavailable"))
     items = []
     for call in stop.get("estimatedCalls") or []:
         service = call.get("serviceJourney") or {}
@@ -117,11 +117,11 @@ def normalize_departures(data):
             "limited": len(items) >= DEPARTURE_LIMIT, "updated": time.time()}
 
 
-def normalize_journeys(data, origin, destination, bus_only=False):
+def normalize_journeys(data, origin, destination, bus_only=False, translate=str):
     trip = data.get("trip") or {}
     patterns = trip.get("tripPatterns") or []
     if not patterns and trip.get("routingErrors"):
-        raise ValueError("No route could be planned between these stops. Try another stop or transport filter.")
+        raise ValueError(translate("entur.route_unavailable"))
     items = []
     for pattern in patterns:
         legs = []
@@ -129,6 +129,7 @@ def normalize_journeys(data, origin, destination, bus_only=False):
             line = leg.get("line") or {}
             legs.append({
                 "mode": leg.get("mode"), "line": line.get("publicCode") or line.get("name"),
+                "lineName": line.get("name", ""),
                 "from": (leg.get("fromPlace") or {}).get("name", ""),
                 "to": (leg.get("toPlace") or {}).get("name", ""),
                 "platform": ((leg.get("fromPlace") or {}).get("quay") or {}).get("publicCode", ""),
@@ -243,23 +244,23 @@ class Entur(Plugin):
             response.raise_for_status()
             result = await response.json()
         if result.get("errors") or not result.get("data"):
-            raise RuntimeError("Entur could not answer this request. Please try again later.")
+            raise RuntimeError(self.t("entur.api_error"))
         return result["data"]
 
     async def departures(self, stop):
-        stop = validate_stop(stop)
+        stop = validate_stop(stop, self.t)
         async def fetch():
-            return normalize_departures(await self.graphql(DEPARTURES, {"stop": stop}))
+            return normalize_departures(await self.graphql(DEPARTURES, {"stop": stop}), self.t)
         return await self.cached(("departures", stop), 30, fetch)
 
     async def journeys(self, origin, destination, bus_only=False):
-        origin, destination = validate_stop(origin), validate_stop(destination)
+        origin, destination = validate_stop(origin, self.t), validate_stop(destination, self.t)
         if origin == destination:
-            raise ValueError("Choose two different stops in the editor.")
+            raise ValueError(self.t("entur.different_stops"))
         async def fetch():
             modes = {"transportModes": [{"transportMode": "bus"}]} if bus_only else None
             data = await self.graphql(JOURNEYS, {"from": {"place": origin}, "to": {"place": destination}, "modes": modes})
-            return normalize_journeys(data, origin, destination, bus_only)
+            return normalize_journeys(data, origin, destination, bus_only, self.t)
         return await self.cached(("journeys", origin, destination, bus_only), 30, fetch)
 
     async def search(self, query):
@@ -278,12 +279,15 @@ class Entur(Plugin):
     ])
     async def open_on_pc(self, stop="", origin="", destination="", departure=None, bus_only=False):
         if stop:
-            url = "https://entur.no/nearby-stop-place-detail?" + urlencode({"id": validate_stop(stop)})
+            url = "https://entur.no/nearby-stop-place-detail?" + urlencode({"id": validate_stop(stop, self.t)})
         else:
-            stamp = None if departure in (None, "") else float(departure)
+            try:
+                stamp = None if departure in (None, "") else float(departure)
+            except (ValueError, TypeError):
+                raise ValueError(self.t("entur.invalid_departure")) from None
             if stamp is not None and (not math.isfinite(stamp) or not 0 <= stamp <= 4102444800):
-                raise ValueError("Invalid departure time.")
-            url = journey_url(validate_stop(origin), validate_stop(destination), stamp, bool(bus_only))
+                raise ValueError(self.t("entur.invalid_departure"))
+            url = journey_url(validate_stop(origin, self.t), validate_stop(destination, self.t), stamp, bool(bus_only))
         if not await asyncio.to_thread(webbrowser.open, url):
             raise RuntimeError(self.t("entur.open_failed"))
 

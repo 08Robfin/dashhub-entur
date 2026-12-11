@@ -31,8 +31,6 @@
   "entur.no_departures": "No upcoming departures for these lines in the next 2 hours.",
   "entur.limited": "Showing the first 100 departures. Open Entur for more.",
   "entur.next_options": "Upcoming alternatives · tap to open on the PC",
-  "entur.transfers": "transfers",
-  "entur.direct": "Direct",
   "entur.no_journeys": "No upcoming alternatives found. Refresh or check Entur.",
   "entur.more_entur": "See more alternatives on entur.no",
   "entur.choose_journey": "Choose a journey to see upcoming alternatives",
@@ -43,5 +41,15 @@
   "entur.journeys_help": "Choose Add an action, then Entur and Saved journey. Add one entry per journey, including the return direction if needed.",
   "entur.journey_entry": "Saved journey",
   "entur.route_name": "{from} to {to}",
-  "entur.stop_help": "Search for a stop by name. No line selection is required."
+  "entur.stop_help": "Search for a stop by name. No line selection is required.",
+  "entur.duration": "({minutes} min)",
+  "entur.leaves": "Leaves in {time}",
+  "entur.leaves_at": "Leaves at {time}",
+  "entur.leaving_now": "Leaving now",
+  "entur.minutes": "{minutes} min",
+  "entur.choose_stop_error": "Choose a stop in the editor.",
+  "entur.stop_unavailable": "This stop is no longer available. Choose another stop in the editor.",
+  "entur.route_unavailable": "No route could be planned. Try another stop or transport filter.",
+  "entur.different_stops": "Choose two different stops in the editor.",
+  "entur.invalid_departure": "Invalid departure time."
 }

@@ -69,6 +69,12 @@ Live estimates are marked **Live**, timetable times **Scheduled**, and cancelled
 
 The stop board requests the next two hours, up to 100 departures. Stop searches return at most 40 matches after a 300 ms pause in typing. Searches shorter than two characters return nothing; the full stop catalogue is never sent to the editor. DashHub cancels outdated search requests and keeps selected names in its normal saved label fields. The line picker uses a bundled catalogue, so configuration makes no requests to Entur. Each cache entry has its own lock; slow requests never hold up other cached boards. Catalogues are loaded in a worker thread during plugin startup. A trip search requests up to 20 alternatives, but Entur may return fewer within its search window. Use See more alternatives on entur.no to continue there.
 
+## Languages
+
+Widget text, editor labels, help, time units and validation messages have translations for every language listed by the new DashHub source: English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Japanese, Chinese, Korean and Indonesian. Tests check matching keys and placeholders in every file. The language choices available in your installation still depend on its DashHub version.
+
+`locales/nb.json` also prepares Norwegian Bokmål. Norwegian is not currently selectable in DashHub itself; enabling it needs a separate translation contribution to the host app. Stop names, municipality names and line names come from Entur and are kept as supplied. Custom widget and journey titles are your own text and are not translated; leave a journey title empty to use the translated automatic name.
+
 ## Privacy and data
 
 Stop and line searches use bundled catalogues locally. The extension sends selected stop IDs to `api.entur.io` over verified HTTPS to fetch departures and journeys. It identifies itself with the public `ET-Client-Name: 08robfin-dashhub-entur` header; that value is an application identifier, not a credential. Widget choices are stored in your normal DashHub deck. Other screens you authorize to view that deck can see those choices.

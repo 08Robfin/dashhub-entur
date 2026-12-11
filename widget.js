@@ -1,5 +1,5 @@
 import { routesOf } from "./routes.js";
-const { html, hooks, registerWidget, Icon, t, now, editing, run } = window.DashHub;
+const { html, hooks, registerWidget, Icon, t, now, editing, run, locale } = window.DashHub;
 const { useEffect, useRef, useState } = hooks;
 const recentResults = new Map();
 const routeName = (route, names = {}) => route.title || t("entur.route_name", {
@@ -90,13 +90,26 @@ function useTransit(url) {
   return { ...result, element };
 }
 
-const clockTime = value => new Date(value * 1000).toLocaleTimeString("nb-NO", {
-  timeZone: "Europe/Oslo", hour: "2-digit", minute: "2-digit",
+const clockTime = value => new Date(value * 1000).toLocaleTimeString(locale(), {
+  timeZone: "Europe/Oslo", hour: "2-digit", minute: "2-digit", hour12: false,
 });
 function relative(value, clock) {
   const minutes = Math.ceil((value - clock) / 60);
   if (minutes <= 0) return t("entur.now");
-  return minutes < 60 ? `${minutes} min` : clockTime(value);
+  return minutes < 60 ? t("entur.minutes", { minutes }) : clockTime(value);
+}
+
+function departureLabel(value, clock) {
+  if (value <= clock) return t("entur.leaving_now");
+  return Math.ceil((value - clock) / 60) < 60 ? t("entur.leaves", { time: relative(value, clock) }) :
+    t("entur.leaves_at", { time: clockTime(value) });
+}
+
+function TransportIcon({ mode }) {
+  if (mode === "foot") return html`<${Icon} name="walk" size=${15}/>`;
+  return html`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <rect x="5" y="3" width="14" height="16" rx="3"/><path d="M5 10h14M12 3v7M7 19v2m10-2v2M8 15h1m6 0h1"/>
+  </svg>`;
 }
 
 function Status({ result, clock }) {
@@ -146,7 +159,7 @@ function Departures({ w }) {
             <small>${item.cancelled ? t("entur.cancelled") :
               `${clockTime(item.departure)} · ${stale ? t("entur.stale") : item.realtime ? t("entur.realtime") : t("entur.scheduled")}`}
               ${item.platform ? ` · ${t("entur.platform")} ${item.platform}` : ""}
-              ${!item.cancelled && item.departure - item.aimed >= 60 ? ` · +${Math.round((item.departure - item.aimed) / 60)} min` : ""}</small>
+              ${!item.cancelled && item.departure - item.aimed >= 60 ? ` · +${t("entur.minutes", { minutes: Math.round((item.departure - item.aimed) / 60) })}` : ""}</small>
           </span>
           <span class="entur-time">${item.cancelled ? "—" : relative(item.departure, clock)}<${Icon} name="chevron-right" size=${15}/></span>
         </button>`)}
@@ -175,13 +188,18 @@ function JourneyBoard({ route, back, w }) {
         ${items.map((item, index) => html`<button type="button" key=${`${item.departure}-${index}`} class="entur-itinerary"
           onClick=${() => openOnPC(w, { origin: route.from, destination: route.to, departure: item.departure, bus_only: !!route.bus_only })}
           aria-label=${`${clockTime(item.departure)}–${clockTime(item.arrival)}. ${t("entur.open_entur")}`}>
-          <div class="entur-itinerary-top"><strong>${t("entur.route_name", { from: clockTime(item.departure), to: clockTime(item.arrival) })}</strong>
-            <b>${relative(item.departure, clock)}</b></div>
-          <div class="entur-legs">${item.legs.map((leg, i) => html`<span key=${i} class=${leg.line ? "entur-leg" : "entur-walk"}>
-            ${leg.line || html`<${Icon} name="walk" size=${15}/>`}
-          </span>`)}</div>
-          <div class="entur-itinerary-meta"><span>${Math.round(item.duration / 60)} min · ${item.transfers ?
-            `${item.transfers} ${t("entur.transfers")}` : t("entur.direct")}</span><${Icon} name="chevron-right" size=${18}/></div>
+          <span class="entur-trip-body">
+            <span class="entur-trip-top"><strong>${clockTime(item.departure)}–${clockTime(item.arrival)}</strong>
+              <span class="entur-duration">${t("entur.duration", { minutes: Math.round(item.duration / 60) })}</span></span>
+            <span class="entur-trip-bottom"><span class=${`entur-legs ${item.transfers ? "entur-multi-leg" : ""}`}>${item.legs.map((leg, i) => html`<span key=${i} class="entur-step">
+              ${i > 0 && html`<span class="entur-step-separator" aria-hidden="true"><${Icon} name="chevron-right" size=${12}/></span>`}
+              <span class="entur-transport" title=${leg.lineName || leg.to || ""}>
+                <${TransportIcon} mode=${leg.line ? leg.mode : "foot"}/>
+                ${leg.line && html`<span class="entur-leg">${leg.line}</span><span class="entur-leg-name">${leg.to}</span>`}
+              </span>
+            </span>`)}</span></span>
+          </span>
+          <span class="entur-time" aria-label=${departureLabel(item.departure, clock)}>${relative(item.departure, clock)}<${Icon} name="chevron-right" size=${15}/></span>
         </button>`)}
         ${!items.length && html`<div class="entur-message">${t("entur.no_journeys")}</div>`}
         <button type="button" class="entur-entur" onClick=${() => openOnPC(w, { origin: route.from, destination: route.to, bus_only: !!route.bus_only })}>${t("entur.more_entur")}</button>

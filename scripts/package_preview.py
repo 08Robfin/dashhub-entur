@@ -6,7 +6,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ["plugin.py", "dashhub.json", "widget.js", "routes.js", "widget.css", "README.md", "LICENSE", "logo.svg",
-         "locales/en.json", "stop-catalog.json.gz", "line-catalog.json.gz", "stop-localities.json.gz", "stop-catalog-source.json",
+         *[str(path.relative_to(ROOT)).replace("\\", "/") for path in sorted((ROOT / "locales").glob("*.json"))],
+         "stop-catalog.json.gz", "line-catalog.json.gz", "stop-localities.json.gz", "stop-catalog-source.json",
          "scripts/build_stop_catalog.py", "scripts/build_stop_localities.py",
          "docs/screenshots/nest-hub-dark.jpg", "docs/screenshots/nest-hub-light.jpg",
          "docs/screenshots/phone-dark.jpg", "docs/screenshots/phone-light.jpg"]

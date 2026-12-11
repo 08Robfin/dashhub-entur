@@ -19,6 +19,9 @@ except ImportError:
     class Plugin:
         def __init__(self, host, folder):
             self.host, self.folder = host, folder
+        def t(self, key, **values):
+            strings = json.loads((self.folder / "locales/en.json").read_text(encoding="utf-8"))
+            return strings.get(key, key).format(**values)
     def field(key, label, kind="text", **kwargs):
         return {"key": key, "label": label, "kind": kind, **kwargs}
     def action(*args, **kwargs):
@@ -240,6 +243,29 @@ class TransitTests(unittest.IsolatedAsyncioTestCase):
         keys = set(re.findall(r'[\"\'](entur\.[a-z_]+)[\"\']', source)) - {"entur.open"}
         locale = json.loads((ROOT / "locales/en.json").read_text(encoding="utf-8"))
         self.assertEqual(keys, set(locale))
+
+    def test_translations_cover_app_languages_and_preserve_placeholders(self):
+        import re
+        english = json.loads((ROOT / "locales/en.json").read_text(encoding="utf-8"))
+        offered = {"en", "fr", "de", "es", "it", "pt", "nl", "pl", "ru", "uk", "tr", "ja", "zh", "ko", "id"}
+        self.assertTrue(offered <= {path.stem for path in (ROOT / "locales").glob("*.json")})
+        for path in (ROOT / "locales").glob("*.json"):
+            strings = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(set(strings), set(english), path.name)
+            for key, value in strings.items():
+                self.assertIn(key, english, (path.name, key))
+                self.assertTrue(value.strip(), (path.name, key))
+                self.assertEqual(set(re.findall(r"\{(\w+)\}", value)),
+                                 set(re.findall(r"\{(\w+)\}", english[key])), (path.name, key))
+
+    def test_backend_validation_messages_use_the_selected_translator(self):
+        translate = lambda key: "translated: " + key
+        for operation, key in ((lambda: module.validate_stop("bad", translate), "entur.choose_stop_error"),
+                               (lambda: module.normalize_departures({}, translate), "entur.stop_unavailable"),
+                               (lambda: module.normalize_journeys({"trip": {"routingErrors": [{}]}}, "a", "b", translate=translate), "entur.route_unavailable")):
+            with self.assertRaises(ValueError) as error:
+                operation()
+            self.assertEqual(str(error.exception), translate(key))
 
 
 if __name__ == "__main__":
