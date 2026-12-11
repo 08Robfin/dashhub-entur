@@ -6,7 +6,7 @@
   "entur.journey_name": "Reisenavn (valgfritt)",
   "entur.from": "Fra",
   "entur.to": "Til",
-  "entur.bus_only": "Kun buss",
+  "entur.bus_only": "Kun buss (ellers all kollektivtransport)",
   "entur.list_title": "Listetittel (valgfritt)",
   "entur.board_title": "Tavletittel (valgfritt)",
   "entur.lines": "Bare disse linjene",

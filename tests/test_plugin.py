@@ -247,7 +247,7 @@ class TransitTests(unittest.IsolatedAsyncioTestCase):
     def test_translations_cover_app_languages_and_preserve_placeholders(self):
         import re
         english = json.loads((ROOT / "locales/en.json").read_text(encoding="utf-8"))
-        offered = {"en", "fr", "de", "es", "it", "pt", "nl", "pl", "ru", "uk", "tr", "ja", "zh", "ko", "id"}
+        offered = {"en", "fr", "de", "es", "it", "pt", "nl", "pl", "ru", "uk", "tr", "ja", "zh", "ko", "id", "nb"}
         self.assertTrue(offered <= {path.stem for path in (ROOT / "locales").glob("*.json")})
         for path in (ROOT / "locales").glob("*.json"):
             strings = json.loads(path.read_text(encoding="utf-8"))

@@ -71,9 +71,20 @@ The stop board requests the next two hours, up to 100 departures. Stop searches 
 
 ## Languages
 
-Widget text, editor labels, help, time units and validation messages have translations for every language listed by the new DashHub source: English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Japanese, Chinese, Korean and Indonesian. Tests check matching keys and placeholders in every file. The language choices available in your installation still depend on its DashHub version.
+Widget text, editor labels, help, time units and validation messages have translations for all 16 languages offered by the upcoming DashHub update: English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Japanese, Chinese, Korean, Indonesian and Norwegian Bokmål. Tests check matching keys and placeholders in every file. The language choices available in your installation still depend on its DashHub version.
 
-`locales/nb.json` also prepares Norwegian Bokmål. Norwegian is not currently selectable in DashHub itself; enabling it needs a separate translation contribution to the host app. Stop names, municipality names and line names come from Entur and are kept as supplied. Custom widget and journey titles are your own text and are not translated; leave a journey title empty to use the translated automatic name.
+Norwegian Bokmål support has been merged into DashHub's development branch. Entur follows the language selected in DashHub and needs no separate language setting. Stop names, municipality names and line names come from Entur and are kept as supplied. Custom widget and journey titles are your own text and are not translated; leave a journey title empty to use the translated automatic name.
+
+Compatibility was checked against upstream commit [9d68f24](https://github.com/alexistb2904/DashHub/commit/9d68f24), including the latest Norwegian updates and native search fields. The checks load the host's actual Python and frontend translation modules and exercise all 16 Entur catalogues, editor and action labels, widget text, journey durations and countdowns, and validation errors. Frontend checks run with isolated hook doubles; they do not replace device testing.
+
+To repeat these checks with a DashHub source checkout (install its normal Python and web dependencies first):
+
+```sh
+python tests/check_host.py /path/to/DashHub
+node tests/check_frontend_host.mjs /path/to/DashHub /path/to/DashHub/web
+```
+
+The frontend check requires Node 22.13 or newer. These checks also detect a newly offered host language without a matching Entur catalogue.
 
 ## Privacy and data
 
