@@ -4,9 +4,9 @@ Norwegian stop departures and journey alternatives on your DashHub screen. Confi
 
 This is an independent community extension, not an official Entur product. No login or API key is needed.
 
-## Development preview
+## Requirements
 
-This branch targets DashHub's unreleased server-side remote search, introduced in [commit 353c3cf](https://github.com/alexistb2904/DashHub/commit/353c3cf8d3abd09d44e25dedce5b81a16249ad9c). It needs a DashHub build containing that feature. Stock 0.3.6 cannot search these stop fields. No new marketplace tag will be published until the supporting DashHub version is released and recorded in `dashhub.json`.
+Entur 1.1.0 requires **DashHub 0.3.7 or newer** for native stop search in the editor. Upgrade DashHub before installing this version. People using DashHub 0.3.6 should keep Entur 1.0.3; the marketplace uses `dashhub.json` to offer a compatible version.
 
 ## Screenshots
 
@@ -34,7 +34,7 @@ Browser previews with live Entur responses: Nest Hub proportions at 1024 × 600,
 
 ## Install
 
-For the current stable plugin, use DashHub 0.3.6 or later and download the ZIP from [the latest release](https://github.com/08Robfin/dashhub-entur/releases/latest). This development preview requires the search feature described above. Copy the `entur` folder into `%APPDATA%\com.dashhub.desktop\extensions\` on Windows, then restart the server from the DashHub tray menu. The result should be `extensions/entur/plugin.py`.
+Use DashHub 0.3.7 or later and download the ZIP from [the latest release](https://github.com/08Robfin/dashhub-entur/releases/latest). Copy the `entur` folder into `%APPDATA%\com.dashhub.desktop\extensions\` on Windows, then restart the server from the DashHub tray menu. The result should be `extensions/entur/plugin.py`.
 
 Alternatively, import the extension ZIP using Editor, Extensions, Install from ZIP, if that option is present in your DashHub version.
 
@@ -71,9 +71,9 @@ The stop board requests the next two hours, up to 100 departures. Stop searches 
 
 ## Languages
 
-Widget text, editor labels, help, time units and validation messages have translations for all 16 languages offered by the upcoming DashHub update: English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Japanese, Chinese, Korean, Indonesian and Norwegian Bokmål. Tests check matching keys and placeholders in every file. The language choices available in your installation still depend on its DashHub version.
+Widget text, editor labels, help, time units and validation messages have translations for all 16 languages offered by DashHub 0.3.7: English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Japanese, Chinese, Korean, Indonesian and Norwegian Bokmål. Tests check matching keys and placeholders in every file. The language choices available in your installation still depend on its DashHub version.
 
-Norwegian Bokmål support has been merged into DashHub's development branch. Entur follows the language selected in DashHub and needs no separate language setting. Stop names, municipality names and line names come from Entur and are kept as supplied. Custom widget and journey titles are your own text and are not translated; leave a journey title empty to use the translated automatic name.
+Norwegian Bokmål is available in DashHub 0.3.7. Entur follows the language selected in DashHub and needs no separate language setting. Stop names, municipality names and line names come from Entur and are kept as supplied. Custom widget and journey titles are your own text and are not translated; leave a journey title empty to use the translated automatic name.
 
 Compatibility was checked against upstream commit [9d68f24](https://github.com/alexistb2904/DashHub/commit/9d68f24), including the latest Norwegian updates and native search fields. The checks load the host's actual Python and frontend translation modules and exercise all 16 Entur catalogues, editor and action labels, widget text, journey durations and countdowns, and validation errors. Frontend checks run with isolated hook doubles; they do not replace device testing.
 

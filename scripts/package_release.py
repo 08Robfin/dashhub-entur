@@ -1,4 +1,4 @@
-"""Build an untagged preview ZIP for DashHub's unreleased remote-search feature."""
+"""Build the Entur 1.1.0 installation ZIP for DashHub 0.3.7 or newer."""
 import ast
 import json
 from pathlib import Path
@@ -11,9 +11,9 @@ FILES = ["plugin.py", "dashhub.json", "widget.js", "routes.js", "widget.css", "R
          "scripts/build_stop_catalog.py", "scripts/build_stop_localities.py",
          "docs/screenshots/nest-hub-dark.jpg", "docs/screenshots/nest-hub-light.jpg",
          "docs/screenshots/phone-dark.jpg", "docs/screenshots/phone-light.jpg"]
-assert json.loads((ROOT / "dashhub.json").read_text(encoding="utf-8"))["id"] == "entur"
+assert json.loads((ROOT / "dashhub.json").read_text(encoding="utf-8")) == {"id": "entur", "dashhub": "0.3.7"}
 ast.parse((ROOT / "plugin.py").read_text(encoding="utf-8"))
-target = ROOT / "dist/entur-native-search-preview.zip"
+target = ROOT / "dist/entur-v1.1.0.zip"
 target.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
     for name in FILES:
@@ -21,5 +21,5 @@ with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
 with zipfile.ZipFile(target) as archive:
     assert archive.testzip() is None
     assert sorted(archive.namelist()) == sorted("entur/" + name for name in FILES)
-print(f"Preview ZIP: {target} ({target.stat().st_size:,} bytes)")
-print("Requires a DashHub build containing remote server-side search. Do not publish a release tag yet.")
+print(f"Release ZIP: {target} ({target.stat().st_size:,} bytes)")
+print("Requires DashHub 0.3.7 or newer.")

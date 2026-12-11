@@ -1,4 +1,4 @@
-# Review fixes in this development preview
+# Review fixes in Entur 1.1.0
 
 - Replaced the custom setup dialog with native editor fields. The plugin no longer writes `/api/admin/deck` or changes `deck.value`. Changes go through the editor's saving and undo history.
 - Stop, From and To use `/p/entur/stops?q={query}`, with `debounce=300` and `min_chars=2`. The endpoint returns at most 40 matches, and empty searches return an empty list. No line selection is required before selecting stops.
@@ -23,8 +23,8 @@
 - `tests/check_host.py` loads the real host Python API and checks all 53 keys in every offered language, including placeholder counts, widget/action labels, automatic journey titles and translated validation errors.
 - `tests/check_frontend_host.mjs` loads the real host frontend translation module and checks switching between all 16 languages, widget text, journey durations/countdowns and editor hints. Hooks and HTML rendering are isolated test doubles; this is a translation integration check, not a browser layout test. No runtime dependencies or additional polling were added.
 
-## Before publishing
+## Release compatibility
 
-The upstream feature is not released yet. `dashhub.json` still contains the existing stable value; it must be updated to the actual supporting DashHub version before a release tag is pushed. Stock 0.3.6 cannot search these new stop fields. This branch and its local preview ZIP are development builds, not a marketplace release.
+`dashhub.json` requires DashHub 0.3.7, which introduces the native server-side search used by this release. Stock 0.3.6 cannot search these new stop fields. Entur 1.0.3 remains available for DashHub 0.3.6. Build the installation archive with `python scripts/package_release.py` and publish a new version tag; existing version tags remain unchanged.
 
 Existing stop IDs and older saved journeys remain readable. Older saved lists can be recreated as native entries when editing them. Their old configuration remains in the deck; the native list takes precedence once created.
