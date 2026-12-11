@@ -61,7 +61,7 @@ Journey navigation uses instant buttons without bounce or ripple effects. Recent
 
 Live estimates are marked **Live**, timetable times **Scheduled**, and cancelled departures **Cancelled**. Failed requests leave the last data visible with a connection warning. Data older than 150 seconds is explicitly marked out of date. Already departed items are removed from the displayed list.
 
-The stop board requests the next 24 hours, up to 1,000 departures. The line picker contains lines found in that window. A trip search requests up to 20 alternatives, but Entur may return fewer within its search window. Use More alternatives on the PC to continue there.
+The stop board requests the next 24 hours, up to 1,000 departures. The line picker contains lines found in that window. A trip search requests up to 20 alternatives, but Entur may return fewer within its search window. Use See more alternatives on entur.no to continue there.
 
 ## Privacy and data
 

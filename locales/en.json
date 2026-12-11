@@ -48,7 +48,7 @@
   "entur.transfers": "transfers",
   "entur.direct": "Direct",
   "entur.no_journeys": "No upcoming alternatives found. Refresh or check Entur.",
-  "entur.more_entur": "More alternatives on the PC",
+  "entur.more_entur": "See more alternatives on entur.no",
   "entur.choose_journey": "Choose a journey to see upcoming alternatives",
   "entur.saved_help": "In the editor, tap the Configure button at the top of the widget to add your journeys.",
   "entur.api_error": "Entur is temporarily unavailable. Please try again shortly.",
