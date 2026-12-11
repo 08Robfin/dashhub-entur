@@ -4,6 +4,22 @@ Norwegian stop departures and journey alternatives on your DashHub screen. Confi
 
 This is an independent community extension, not an official Entur product. No login or API key is needed.
 
+## Screenshots
+
+Browser previews with live Entur responses: Nest Hub proportions at 1024 × 600, and phone portrait at 390 × 844. These are viewport captures, not physical-device photographs.
+
+### Nest Hub layout
+
+| Dark mode | Light mode |
+| --- | --- |
+| ![Entur at Nest Hub dimensions in dark mode](docs/screenshots/nest-hub-dark.jpg) | ![Entur at Nest Hub dimensions in light mode](docs/screenshots/nest-hub-light.jpg) |
+
+### Phone layout
+
+| Dark mode | Light mode |
+| --- | --- |
+| ![Entur on a portrait phone in dark mode](docs/screenshots/phone-dark.jpg) | ![Entur on a portrait phone in light mode](docs/screenshots/phone-light.jpg) |
+
 ## Widgets
 
 | Widget | What it does |
@@ -14,7 +30,7 @@ This is an independent community extension, not an official Entur product. No lo
 
 ## Install
 
-Use DashHub 0.3.6 or later. Copy the `entur` folder into `%APPDATA%\com.dashhub.desktop\extensions\` on Windows, then restart the server from the DashHub tray menu. The result should be `extensions/entur/plugin.py`.
+Use DashHub 0.3.6 or later. Download the ZIP from [the latest release](https://github.com/08Robfin/dashhub-entur/releases/latest). Copy the `entur` folder into `%APPDATA%\com.dashhub.desktop\extensions\` on Windows, then restart the server from the DashHub tray menu. The result should be `extensions/entur/plugin.py`.
 
 Alternatively, import the extension ZIP using Editor, Extensions, Install from ZIP, if that option is present in your DashHub version.
 
