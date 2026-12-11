@@ -1,0 +1,7 @@
+{
+  "source": "https://api.entur.io/journey-planner/v3/graphql",
+  "query": "{stopPlaces {id name latitude longitude}}",
+  "licence": "NLOD",
+  "generated_at": "2026-12-11",
+  "stops": 56999
+}
