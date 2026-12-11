@@ -1,7 +1,27 @@
-import { SettingsButton, routesOf } from "./editor.js";
+import { routesOf } from "./routes.js";
 const { html, hooks, registerWidget, Icon, t, now, editing, run } = window.DashHub;
 const { useEffect, useRef, useState } = hooks;
 const recentResults = new Map();
+const routeName = (route, names = {}) => route.title || t("entur.route_name", {
+  from: route.from_label || names[route.from] || route.from_name || route.from_query || t("entur.from"),
+  to: route.to_label || names[route.to] || route.to_name || route.to_query || t("entur.to"),
+});
+
+function useStopNames(routes) {
+  const [names, setNames] = useState({});
+  const ids = [...new Set(routes.flatMap(route => [route.from, route.to]))].filter(Boolean).sort().join(",");
+  useEffect(() => {
+    if (!ids) return;
+    const controller = new AbortController();
+    let alive = true;
+    fetch(`/p/entur/stops?${new URLSearchParams({ ids })}`, { signal: controller.signal })
+      .then(response => response.ok ? response.json() : [])
+      .then(options => { if (alive) setNames(Object.fromEntries(options.map(option => [option.value, option.label]))); })
+      .catch(() => {});
+    return () => { alive = false; controller.abort(); };
+  }, [ids]);
+  return names;
+}
 const openOnPC = (w, params) => { if (!editing.value) run(w, "entur.open", params); };
 const recent = url => {
   const data = recentResults.get(url);
@@ -88,16 +108,15 @@ function Status({ result, clock }) {
   </footer>`;
 }
 
-function Header({ title, subtitle, back, w }) {
+function Header({ title, subtitle, back }) {
   return html`<header class="entur-header">
     ${back && html`<button type="button" class="entur-icon" aria-label=${t("entur.back")}
       onClick=${() => { if (!editing.value) back(); }}><${Icon} name="chevron-left" size=${22}/></button>`}
     <div class="entur-heading"><h2>${title}</h2>${subtitle && html`<p>${subtitle}</p>`}</div>
-    ${w && html`<${SettingsButton} w=${w}/>`}
   </header>`;
 }
 
-function Placeholder({ result, configured, preview }) {
+function Placeholder({ result, configured }) {
   if (!configured) return html`<div class="entur-empty"><${Icon} name="map-pin" size=${22}/><strong>${t("entur.configure")}</strong><p>${t("entur.configure_help")}</p></div>`;
   if (result.error && !result.data) return html`<div class="entur-message" role="alert"><${Icon} name="wifi"/><p>${result.error}</p></div>`;
   if (result.loading) return html`<div class="entur-message" role="status">${t("entur.loading")}</div>`;
@@ -116,7 +135,7 @@ function Departures({ w }) {
     <${Header} title=${w.title || data?.name || t("entur.departures")}
       subtitle=${filters.length ? (w.lines || []).map(line => line.label || line).join(" · ") : t("entur.all_lines")} w=${w}/>
     <div class="entur-content">
-      <${Placeholder} result=${result} configured=${!!w.stop} preview=${editing.value}/>
+      <${Placeholder} result=${result} configured=${!!w.stop}/>
       ${data && html`<div class="entur-rows">
         ${items.map((item, index) => html`<button type="button" key=${`${item.serviceJourney}-${item.departure}-${index}`}
           onClick=${() => openOnPC(w, { stop: w.stop })}
@@ -146,17 +165,17 @@ function JourneyBoard({ route, back, w }) {
   })}` : null);
   const clock = useClock();
   const data = result.data;
-  const title = route.title || `${route.from_name || route.from_query || t("entur.from")} to ${route.to_name || route.to_query || t("entur.to")}`;
+  const title = routeName(route, { [route.from]: data?.from_name, [route.to]: data?.to_name });
   const items = (data?.items || []).filter(item => item.departure >= clock - 20);
   return html`<section class="entur-panel" ref=${result.element}>
     <${Header} title=${title} subtitle=${t("entur.next_options")} back=${back} w=${w}/>
     <div class="entur-content">
-      <${Placeholder} result=${result} configured=${configured} preview=${editing.value}/>
+      <${Placeholder} result=${result} configured=${configured}/>
       ${data && html`<div class="entur-rows">
         ${items.map((item, index) => html`<button type="button" key=${`${item.departure}-${index}`} class="entur-itinerary"
           onClick=${() => openOnPC(w, { origin: route.from, destination: route.to, departure: item.departure, bus_only: !!route.bus_only })}
           aria-label=${`${clockTime(item.departure)}–${clockTime(item.arrival)}. ${t("entur.open_entur")}`}>
-          <div class="entur-itinerary-top"><strong>${clockTime(item.departure)}<span> to </span>${clockTime(item.arrival)}</strong>
+          <div class="entur-itinerary-top"><strong>${t("entur.route_name", { from: clockTime(item.departure), to: clockTime(item.arrival) })}</strong>
             <b>${relative(item.departure, clock)}</b></div>
           <div class="entur-legs">${item.legs.map((leg, i) => html`<span key=${i} class=${leg.line ? "entur-leg" : "entur-walk"}>
             ${leg.line || html`<${Icon} name="walk" size=${15}/>`}
@@ -177,17 +196,18 @@ function Journeys({ w }) {
   const signature = JSON.stringify(w);
   useEffect(() => setSelected(null), [signature]);
   const routes = routesOf(w);
+  const names = useStopNames(routes);
   const active = routes.find(route => route.slot === selected);
   if (active) return html`<${JourneyBoard} key=${active.slot} route=${active} back=${() => setSelected(null)} w=${w}/>`;
   return html`<section class="entur-panel">
     <${Header} title=${w.title || t("entur.journeys")} subtitle=${t("entur.choose_journey")} w=${w}/>
     <div class="entur-content"><div class="entur-rows">
       ${routes.map(route => html`<button type="button" key=${route.slot} class="entur-saved"
-        aria-label=${route.title || `${route.from_query} to ${route.to_query}`}
+        aria-label=${routeName(route, names)}
         onClick=${() => { if (!editing.value) setSelected(route.slot); }}>
         <span class="entur-saved-icon"><${Icon} name="branch" size=${22}/></span>
-        <span class="entur-destination"><strong>${route.title || `${route.from_query} to ${route.to_query}`}</strong>
-          ${route.title && html`<small>${route.from_query} to ${route.to_query}</small>`}</span>
+        <span class="entur-destination"><strong>${routeName(route, names)}</strong>
+          ${route.title && html`<small>${routeName({ ...route, title: "" }, names)}</small>`}</span>
         <${Icon} name="chevron-right" size=${20}/>
       </button>`)}
       ${!routes.length && html`<div class="entur-empty"><${Icon} name="branch" size=${22}/><strong>${t("entur.configure")}</strong><p>${t("entur.saved_help")}</p></div>`}
