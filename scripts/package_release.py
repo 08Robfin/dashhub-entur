@@ -1,4 +1,4 @@
-"""Build the Entur 1.1.0 installation ZIP for DashHub 0.3.7 or newer."""
+"""Build the Entur installation ZIP."""
 import ast
 import json
 from pathlib import Path
@@ -11,9 +11,10 @@ FILES = ["plugin.py", "dashhub.json", "widget.js", "routes.js", "widget.css", "R
          "scripts/build_stop_catalog.py", "scripts/build_stop_localities.py",
          "docs/screenshots/nest-hub-dark.jpg", "docs/screenshots/nest-hub-light.jpg",
          "docs/screenshots/phone-dark.jpg", "docs/screenshots/phone-light.jpg"]
-assert json.loads((ROOT / "dashhub.json").read_text(encoding="utf-8")) == {"id": "entur", "dashhub": "0.3.7"}
+manifest = json.loads((ROOT / "dashhub.json").read_text(encoding="utf-8"))
+assert manifest["id"] == "entur"
 ast.parse((ROOT / "plugin.py").read_text(encoding="utf-8"))
-target = ROOT / "dist/entur-v1.1.0.zip"
+target = ROOT / "dist/entur-v1.1.1.zip"
 target.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
     for name in FILES:
@@ -22,4 +23,4 @@ with zipfile.ZipFile(target) as archive:
     assert archive.testzip() is None
     assert sorted(archive.namelist()) == sorted("entur/" + name for name in FILES)
 print(f"Release ZIP: {target} ({target.stat().st_size:,} bytes)")
-print("Requires DashHub 0.3.7 or newer.")
+print(f"Requires DashHub {manifest['dashhub']} or newer.")

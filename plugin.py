@@ -20,7 +20,7 @@ from dashhub.api import Plugin, action, field
 CLIENT = {"ET-Client-Name": "08robfin-dashhub-entur"}
 GRAPHQL = "https://api.entur.io/journey-planner/v3/graphql"
 STOP = re.compile(r"NSR:StopPlace:\d+\Z")
-DEPARTURE_LIMIT = 100
+DEPARTURE_LIMIT = 20
 
 
 def stop_field(key, label):
@@ -37,11 +37,10 @@ def journey_fields(origin="from", destination="to"):
     ]
 
 DEPARTURES = """
-query Departures($stop: String!) {
+query Departures($stop: String!, $limit: Int!, $filters: [EstimatedCallFilterInput!]) {
   stopPlace(id: $stop) {
     id name
-    estimatedCalls(timeRange: 7200, numberOfDepartures: 100,
-      numberOfDeparturesPerLineAndDestinationDisplay: 100, includeCancelledTrips: true) {
+    estimatedCalls(numberOfDepartures: $limit, filters: $filters, includeCancelledTrips: true) {
       aimedDepartureTime expectedDepartureTime realtime cancellation
       destinationDisplay { frontText }
       quay { publicCode }
@@ -247,11 +246,15 @@ class Entur(Plugin):
             raise RuntimeError(self.t("entur.api_error"))
         return result["data"]
 
-    async def departures(self, stop):
+    async def departures(self, stop, lines=()):
         stop = validate_stop(stop, self.t)
+        lines = tuple(sorted(set(filter(None, lines))))
         async def fetch():
-            return normalize_departures(await self.graphql(DEPARTURES, {"stop": stop}), self.t)
-        return await self.cached(("departures", stop), 30, fetch)
+            variables = {"stop": stop, "limit": DEPARTURE_LIMIT}
+            if lines:
+                variables["filters"] = [{"select": [{"lines": list(lines)}]}]
+            return normalize_departures(await self.graphql(DEPARTURES, variables), self.t)
+        return await self.cached(("departures", stop, lines), 30, fetch)
 
     async def journeys(self, origin, destination, bus_only=False):
         origin, destination = validate_stop(origin, self.t), validate_stop(destination, self.t)
@@ -328,7 +331,8 @@ class Entur(Plugin):
         return await self.respond(get)
 
     async def departures_route(self, req):
-        return await self.respond(lambda: self.departures(req.query.get("stop", "")))
+        lines = req.query.get("lines", "").split(",")
+        return await self.respond(lambda: self.departures(req.query.get("stop", ""), lines))
 
     async def journeys_route(self, req):
         return await self.respond(lambda: self.journeys(req.query.get("from", ""), req.query.get("to", ""),
