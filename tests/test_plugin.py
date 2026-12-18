@@ -4,7 +4,7 @@ import json
 import sys
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -230,10 +230,22 @@ class TransitTests(unittest.IsolatedAsyncioTestCase):
                                             origin_label="Vennesla sentrum", destination_label="Kristiansand")
             self.assertIn("startId=NSR%3AStopPlace%3A22354", browser.call_args.args[0])
 
-    def test_departure_request_has_small_window_and_limit(self):
-        self.assertIn("timeRange: 7200", module.DEPARTURES)
-        self.assertIn("numberOfDepartures: 100,", module.DEPARTURES)
-        self.assertEqual(module.DEPARTURE_LIMIT, 100)
+    async def test_departure_requests_limit_selected_lines_and_share_cache(self):
+        stop = "NSR:StopPlace:1"
+        first, second = "AKT:Line:30", "AKT:Line:31"
+        data = {"stopPlace": {"id": stop, "name": "Stop", "estimatedCalls": []}}
+        with patch.object(self.plugin, "graphql", AsyncMock(return_value=data)) as graphql:
+            response = await self.plugin.departures_route(SimpleNamespace(
+                query={"stop": stop, "lines": f"{second},{first},{second}"}))
+            self.assertEqual(response.status, 200)
+            graphql.assert_awaited_once_with(module.DEPARTURES, {
+                "stop": stop, "limit": 20, "filters": [{"select": [{"lines": [first, second]}]}],
+            })
+            await self.plugin.departures(stop, [first, second])
+            self.assertEqual(graphql.await_count, 1)
+            await self.plugin.departures(stop)
+            self.assertEqual(graphql.await_count, 2)
+            graphql.assert_awaited_with(module.DEPARTURES, {"stop": stop, "limit": 20})
 
     def test_frontend_uses_normal_editor_saving_and_all_translations(self):
         import re

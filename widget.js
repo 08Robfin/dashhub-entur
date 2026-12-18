@@ -137,10 +137,12 @@ function Placeholder({ result, configured }) {
 }
 
 function Departures({ w }) {
-  const result = useTransit(w.stop ? `/p/entur/departures?${new URLSearchParams({ stop: w.stop })}` : null);
+  const filters = (w.lines || []).map(line => typeof line === "string" ? line : line.value).filter(Boolean);
+  const params = new URLSearchParams({ stop: w.stop });
+  if (filters.length) params.set("lines", [...new Set(filters)].sort().join(","));
+  const result = useTransit(w.stop ? `/p/entur/departures?${params}` : null);
   const clock = useClock();
   const data = result.data;
-  const filters = (w.lines || []).map(line => typeof line === "string" ? line : line.value);
   const stale = data && clock - data.updated > 150;
   const items = (data?.items || []).filter(item => item.departure >= clock - 20 &&
     (!filters.length || filters.includes(item.lineId)));
@@ -164,7 +166,7 @@ function Departures({ w }) {
           <span class="entur-time">${item.cancelled ? "—" : relative(item.departure, clock)}<${Icon} name="chevron-right" size=${15}/></span>
         </button>`)}
         ${!items.length && html`<div class="entur-message">${t("entur.no_departures")}</div>`}
-        ${data.limited && html`<p class="entur-note">${t("entur.limited")}</p>`}
+        ${data.limited && html`<p class="entur-note">${t("entur.limited", { count: data.items.length })}</p>`}
       </div>`}
     </div>
     <${Status} result=${result} clock=${clock}/>
