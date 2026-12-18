@@ -6,7 +6,7 @@ An independent community extension powered by Entur. You can use it without an a
 
 ## Requirements
 
-Entur requires **DashHub 0.3.7 or newer** for stop search in the editor. If you use DashHub 0.3.6, install Entur 1.0.3. The marketplace offers a version compatible with your DashHub installation.
+This version of Entur requires **DashHub 0.4.2 or newer**. The marketplace offers an earlier compatible Entur release for older DashHub versions.
 
 ## Screenshots
 
@@ -69,13 +69,15 @@ Recently viewed journeys appear immediately while their data refreshes.
 
 Live estimates are marked **Live**, timetable times **Scheduled**, and cancelled departures **Cancelled**. Failed requests leave the last data visible with a connection warning. Data older than 150 seconds is explicitly marked out of date. Already departed items are removed from the displayed list.
 
-The stop board shows up to **20 upcoming departures**. At quieter stops, it can look up to 24 hours ahead and shows fewer than 20 when fewer are scheduled. If you select specific lines, the limit applies to departures on those lines. A journey search can also show up to 20 alternatives. Select **See more alternatives** to continue on Entur.
+The stop board shows up to **20 upcoming departures**. At quieter stops, it can look up to 24 hours ahead and shows fewer than 20 when fewer are scheduled. If you select specific lines, the limit applies to departures on those lines.
+
+Journey alternatives requests up to **20 itineraries** per search. Saved journeys lists the routes you configured and runs the same search when you open one. Entur can return fewer itineraries for a route. Select **See more alternatives** to continue on Entur.
 
 ## Languages
 
-Widget text, editor labels, help, time units and validation messages have translations for all 16 languages offered by DashHub 0.3.7: English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Japanese, Chinese, Korean, Indonesian and Norwegian Bokmål. The language choices available in your installation still depend on its DashHub version.
+Widget text, editor labels, help, time units and validation messages are available in English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Japanese, Chinese, Korean, Indonesian and Norwegian Bokmål.
 
-Norwegian Bokmål is available in DashHub 0.3.7. Entur follows the language selected in DashHub and needs no separate language setting. Stop names, municipality names and line names come from Entur and are kept as supplied. Custom widget and journey titles are your own text and are not translated; leave a journey title empty to use the translated automatic name.
+Entur follows the language selected in DashHub. Stop names, municipality names and line names come from Entur. Leave a journey title empty to use the translated automatic name.
 
 ## Privacy and data
 
