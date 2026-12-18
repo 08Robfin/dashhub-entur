@@ -93,7 +93,6 @@
 .entur-trip-top,.entur-trip-bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
 .entur-trip-top { flex-wrap:wrap; justify-content:flex-start; align-items:baseline; gap:2px 4px; }
 .entur-trip-top strong { font-size:calc(14px * var(--ts, 1)); font-weight:600; white-space:nowrap; }
-.entur-duration { color:var(--text-2); font-size:calc(12px * var(--ts, 1)); white-space:nowrap; }
 .entur-legs { display:flex; flex-wrap:nowrap; align-items:center; gap:5px; min-width:0; overflow:hidden; }
 .entur-step,.entur-transport { display:inline-flex; align-items:center; gap:4px; min-width:0; flex-shrink:0; }
 .entur-step-separator { display:flex; color:var(--text-2); flex:none; }

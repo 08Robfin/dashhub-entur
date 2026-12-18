@@ -63,7 +63,7 @@ Tapping a departure or itinerary opens Entur in the default browser on the compu
 
 ## Freshness and performance
 
-Visible widgets refresh every 30 seconds. Countdown labels update locally every 15 seconds, and requests pause when the browser tab or widget is hidden. Boards with the same stop and line selection share a 30-second cache. Opening a saved journey fetches its options.
+Visible widgets refresh every 30 seconds. Stop departure countdowns update locally every 15 seconds, and requests pause when the browser tab or widget is hidden. Boards with the same stop and line selection share a 30-second cache. Opening a saved journey fetches its options.
 
 Recently viewed journeys appear immediately while their data refreshes.
 
