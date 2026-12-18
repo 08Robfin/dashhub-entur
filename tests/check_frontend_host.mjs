@@ -67,11 +67,11 @@ for (const code of catalogs) {
   assert.ok(departures.includes(strings['entur.configure_help']), code);
   const journey = text(widgets['entur.journey']({ w: { from, to } }));
   for (const key of ['entur.next_options', 'entur.more_entur']) assert.ok(journey.includes(strings[key]), `${code}: ${key}`);
-  assert.ok(journey.includes(strings['entur.duration'].replace('{minutes}', '10')), code);
-  assert.ok(journey.includes(strings['entur.minutes'].replace('{minutes}', '5')), code);
+  assert.ok(journey.includes(strings['entur.minutes'].replace('{minutes}', '10')), code);
+  assert.ok(!journey.includes(strings['entur.minutes'].replace('{minutes}', '5')), code);
   const saved = text(widgets['entur.journeys']({ w: {} }));
   assert.ok(saved.includes(strings['entur.saved_help']), code);
   assert.doesNotMatch(`${departures} ${journey} ${saved}`, /entur\.(?!no\b)[a-z_]+/);
-  console.log(`${code}: widget text, journey duration/countdown, editor hints and locale ${locale()} OK`);
+  console.log(`${code}: widget text, journey duration, editor hints and locale ${locale()} OK`);
 }
 console.log(`PASS: widget translation switching with the host's actual i18n module (${catalogs.length} languages)`);

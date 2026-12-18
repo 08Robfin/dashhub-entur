@@ -99,12 +99,6 @@ function relative(value, clock) {
   return minutes < 60 ? t("entur.minutes", { minutes }) : clockTime(value);
 }
 
-function departureLabel(value, clock) {
-  if (value <= clock) return t("entur.leaving_now");
-  return Math.ceil((value - clock) / 60) < 60 ? t("entur.leaves", { time: relative(value, clock) }) :
-    t("entur.leaves_at", { time: clockTime(value) });
-}
-
 function TransportIcon({ mode }) {
   if (mode === "foot") return html`<${Icon} name="walk" size=${15}/>`;
   return html`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -187,22 +181,25 @@ function JourneyBoard({ route, back, w }) {
     <div class="entur-content">
       <${Placeholder} result=${result} configured=${configured}/>
       ${data && html`<div class="entur-rows">
-        ${items.map((item, index) => html`<button type="button" key=${`${item.departure}-${index}`} class="entur-itinerary"
-          onClick=${() => openOnPC(w, { origin: route.from, destination: route.to, departure: item.departure, bus_only: !!route.bus_only })}
-          aria-label=${`${clockTime(item.departure)}–${clockTime(item.arrival)}. ${t("entur.open_entur")}`}>
-          <span class="entur-trip-body">
-            <span class="entur-trip-top"><strong>${clockTime(item.departure)}–${clockTime(item.arrival)}</strong>
-              <span class="entur-duration">${t("entur.duration", { minutes: Math.round(item.duration / 60) })}</span></span>
-            <span class="entur-trip-bottom"><span class=${`entur-legs ${item.transfers ? "entur-multi-leg" : ""}`}>${item.legs.map((leg, i) => html`<span key=${i} class="entur-step">
-              ${i > 0 && html`<span class="entur-step-separator" aria-hidden="true"><${Icon} name="chevron-right" size=${12}/></span>`}
-              <span class="entur-transport" title=${leg.lineName || leg.to || ""}>
-                <${TransportIcon} mode=${leg.line ? leg.mode : "foot"}/>
-                ${leg.line && html`<span class="entur-leg">${leg.line}</span><span class="entur-leg-name">${leg.to}</span>`}
+        ${items.map((item, index) => {
+          const times = `${clockTime(item.departure)}–${clockTime(item.arrival)}`;
+          const duration = t("entur.minutes", { minutes: Math.round(item.duration / 60) });
+          return html`<button type="button" key=${`${item.departure}-${index}`} class="entur-itinerary"
+              onClick=${() => openOnPC(w, { origin: route.from, destination: route.to, departure: item.departure, bus_only: !!route.bus_only })}
+              aria-label=${`${times}, ${duration}. ${t("entur.open_entur")}`}>
+              <span class="entur-trip-body">
+                <span class="entur-trip-top"><strong>${times}</strong></span>
+                <span class="entur-trip-bottom"><span class=${`entur-legs ${item.transfers ? "entur-multi-leg" : ""}`}>${item.legs.map((leg, i) => html`<span key=${i} class="entur-step">
+                  ${i > 0 && html`<span class="entur-step-separator" aria-hidden="true"><${Icon} name="chevron-right" size=${12}/></span>`}
+                  <span class="entur-transport" title=${leg.lineName || leg.to || ""}>
+                    <${TransportIcon} mode=${leg.line ? leg.mode : "foot"}/>
+                    ${leg.line && html`<span class="entur-leg">${leg.line}</span><span class="entur-leg-name">${leg.to}</span>`}
+                  </span>
+                </span>`)}</span></span>
               </span>
-            </span>`)}</span></span>
-          </span>
-          <span class="entur-time" aria-label=${departureLabel(item.departure, clock)}>${relative(item.departure, clock)}<${Icon} name="chevron-right" size=${15}/></span>
-        </button>`)}
+              <span class="entur-time">${duration}<${Icon} name="chevron-right" size=${15}/></span>
+          </button>`;
+        })}
         ${!items.length && html`<div class="entur-message">${t("entur.no_journeys")}</div>`}
         <button type="button" class="entur-entur" onClick=${() => openOnPC(w, { origin: route.from, destination: route.to, bus_only: !!route.bus_only })}>${t("entur.more_entur")}</button>
       </div>`}
