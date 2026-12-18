@@ -71,7 +71,7 @@ Live estimates are marked **Live**, timetable times **Scheduled**, and cancelled
 
 The stop board shows up to **20 upcoming departures**. At quieter stops, it can look up to 24 hours ahead and shows fewer than 20 when fewer are scheduled. If you select specific lines, the limit applies to departures on those lines.
 
-Journey alternatives requests up to **20 itineraries** per search. Saved journeys lists the routes you configured and runs the same search when you open one. Entur can return fewer itineraries for a route. Select **See more alternatives** to continue on Entur.
+Journey Alternatives shows up to **20 itineraries departing in the next 24 hours**. Saved Journeys lists your configured routes and runs the same search when you open one. Some routes have fewer options. Select **See more alternatives** to continue on Entur.
 
 ## Languages
 

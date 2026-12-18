@@ -40,7 +40,8 @@ DEPARTURES = """
 query Departures($stop: String!, $limit: Int!, $filters: [EstimatedCallFilterInput!]) {
   stopPlace(id: $stop) {
     id name
-    estimatedCalls(numberOfDepartures: $limit, filters: $filters, includeCancelledTrips: true) {
+    estimatedCalls(timeRange: 86400, numberOfDepartures: $limit, filters: $filters,
+      includeCancelledTrips: true) {
       aimedDepartureTime expectedDepartureTime realtime cancellation
       destinationDisplay { frontText }
       quay { publicCode }
@@ -51,7 +52,7 @@ query Departures($stop: String!, $limit: Int!, $filters: [EstimatedCallFilterInp
 """
 JOURNEYS = """
 query Journeys($from: Location!, $to: Location!, $modes: Modes) {
-  trip(from: $from, to: $to, numTripPatterns: 20, modes: $modes) {
+  trip(from: $from, to: $to, searchWindow: 1440, numTripPatterns: 20, modes: $modes) {
     fromPlace { name }
     toPlace { name }
     routingErrors { code description }
