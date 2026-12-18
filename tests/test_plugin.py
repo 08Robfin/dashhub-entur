@@ -101,6 +101,19 @@ class TransitTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, 400)
         self.assertIn("error", json.loads(response.text))
 
+    async def test_journey_search_uses_one_cached_24_hour_request(self):
+        origin = "NSR:StopPlace:24310"
+        destination = "NSR:StopPlace:21924"
+        request = SimpleNamespace(query={"from": origin, "to": destination, "bus_only": "true"})
+        with patch.object(self.plugin, "graphql", AsyncMock(return_value={"trip": {}})) as graphql:
+            for _ in range(2):
+                response = await self.plugin.journeys_route(request)
+                self.assertEqual(response.status, 200)
+            graphql.assert_awaited_once()
+            query, variables = graphql.await_args.args
+            self.assertIn("searchWindow: 1440, numTripPatterns: 20", query)
+            self.assertEqual(variables["modes"], {"transportModes": [{"transportMode": "bus"}]})
+
     async def test_catalogue_search_is_local_and_matches_accents(self):
         # The host has no HTTP client, so this also guards against external search requests.
         matches = await self.plugin.search("Moseidmoen skole")
@@ -234,6 +247,7 @@ class TransitTests(unittest.IsolatedAsyncioTestCase):
         stop = "NSR:StopPlace:1"
         first, second = "AKT:Line:30", "AKT:Line:31"
         data = {"stopPlace": {"id": stop, "name": "Stop", "estimatedCalls": []}}
+        self.assertIn("timeRange: 86400", module.DEPARTURES)
         with patch.object(self.plugin, "graphql", AsyncMock(return_value=data)) as graphql:
             response = await self.plugin.departures_route(SimpleNamespace(
                 query={"stop": stop, "lines": f"{second},{first},{second}"}))
