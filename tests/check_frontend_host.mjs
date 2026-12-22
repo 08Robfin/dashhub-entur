@@ -46,11 +46,13 @@ const context = {
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(path.join(root, 'widget.js'), 'utf8').replace(/^import .*?;\r?\n/, '') +
   '\nglobalThis.seed = (url, data) => recentResults.set(url, data);', context);
+let itineraryLabel;
 function text(node) {
   if (node == null || typeof node === 'boolean') return '';
   if (Array.isArray(node)) return node.map(text).join(' ');
   if (typeof node !== 'object') return String(node);
   if (typeof node.type === 'function') return text(node.type({ ...node.props, children: node.children }));
+  if (node.props.class === 'entur-itinerary') itineraryLabel = node.props['aria-label'];
   return node.children.map(text).join(' ');
 }
 const from = 'NSR:StopPlace:1', to = 'NSR:StopPlace:2';
@@ -69,9 +71,13 @@ for (const code of catalogs) {
   for (const key of ['entur.next_options', 'entur.more_entur']) assert.ok(journey.includes(strings[key]), `${code}: ${key}`);
   assert.ok(journey.includes(strings['entur.minutes'].replace('{minutes}', '10')), code);
   assert.ok(!journey.includes(strings['entur.minutes'].replace('{minutes}', '5')), code);
+  const minutes = n => strings['entur.minutes'].replace('{minutes}', String(n));
+  assert.ok(itineraryLabel.endsWith(`, ${minutes(10)}. ${strings['entur.open_entur']}`), code);
+  itineraryLabel = undefined;
   const departing = text(widgets['entur.journey']({ w: { from, to, show_departure: true } }));
   assert.ok(departing.includes(strings['entur.minutes'].replace('{minutes}', '5')), code);
   assert.ok(!departing.includes(strings['entur.minutes'].replace('{minutes}', '10')), code);
+  assert.ok(itineraryLabel.endsWith(`, ${strings['entur.departure']} ${minutes(5)}. ${strings['entur.open_entur']}`), code);
   const saved = text(widgets['entur.journeys']({ w: {} }));
   assert.ok(saved.includes(strings['entur.saved_help']), code);
   assert.doesNotMatch(`${departures} ${journey} ${saved}`, /entur\.(?!no\b)[a-z_]+/);

@@ -14,7 +14,7 @@ FILES = ["plugin.py", "dashhub.json", "widget.js", "routes.js", "widget.css", "R
 manifest = json.loads((ROOT / "dashhub.json").read_text(encoding="utf-8"))
 assert manifest["id"] == "entur"
 ast.parse((ROOT / "plugin.py").read_text(encoding="utf-8"))
-target = ROOT / "dist/entur-v1.1.3.zip"
+target = ROOT / "dist/entur-v1.2.0.zip"
 target.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
     for name in FILES:

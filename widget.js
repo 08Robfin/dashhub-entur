@@ -183,11 +183,15 @@ function JourneyBoard({ route, back, w }) {
       <${Placeholder} result=${result} configured=${configured}/>
       ${data && html`<div class="entur-rows">
         ${items.map((item, index) => {
-          const times = `${clockTime(item.departure)}–${clockTime(item.arrival)}`;
-          const duration = t("entur.minutes", { minutes: Math.round(item.duration / 60) });
+          const departure = clockTime(item.departure);
+          const times = `${departure}–${clockTime(item.arrival)}`;
+          const value = showDeparture ? relative(item.departure, clock)
+            : t("entur.minutes", { minutes: Math.round(item.duration / 60) });
+          const detail = showDeparture ? `${t("entur.departure")} ${value}` : value;
+          const label = showDeparture && value === departure ? times : `${times}, ${detail}`;
           return html`<button type="button" key=${`${item.departure}-${index}`} class="entur-itinerary"
               onClick=${() => openOnPC(w, { origin: route.from, destination: route.to, departure: item.departure, bus_only: !!route.bus_only })}
-              aria-label=${`${times}, ${duration}. ${t("entur.open_entur")}`}>
+              aria-label=${`${label}. ${t("entur.open_entur")}`}>
               <span class="entur-trip-body">
                 <span class="entur-trip-top"><strong>${times}</strong></span>
                 <span class="entur-trip-bottom"><span class=${`entur-legs ${item.transfers ? "entur-multi-leg" : ""}`}>${item.legs.map((leg, i) => html`<span key=${i} class="entur-step">
@@ -198,7 +202,7 @@ function JourneyBoard({ route, back, w }) {
                   </span>
                 </span>`)}</span></span>
               </span>
-              <span class="entur-time">${showDeparture ? relative(item.departure, clock) : duration}<${Icon} name="chevron-right" size=${15}/></span>
+              <span class="entur-time">${value}<${Icon} name="chevron-right" size=${15}/></span>
           </button>`;
         })}
         ${!items.length && html`<div class="entur-message">${t("entur.no_journeys")}</div>`}
