@@ -7,6 +7,7 @@
   "entur.from": "出发地",
   "entur.to": "目的地",
   "entur.bus_only": "仅公交车",
+  "entur.show_departure": "显示出发时间而非行程时长",
   "entur.list_title": "列表标题（可选）",
   "entur.board_title": "看板标题（可选）",
   "entur.lines": "仅显示这些线路",

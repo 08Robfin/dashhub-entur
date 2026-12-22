@@ -7,6 +7,7 @@
   "entur.from": "출발지",
   "entur.to": "도착지",
   "entur.bus_only": "버스만",
+  "entur.show_departure": "소요 시간 대신 출발 시간 표시",
   "entur.list_title": "목록 제목(선택 사항)",
   "entur.board_title": "표시 제목(선택 사항)",
   "entur.lines": "선택한 노선만",

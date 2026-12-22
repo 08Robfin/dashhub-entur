@@ -7,6 +7,7 @@
   "entur.from": "Von",
   "entur.to": "Nach",
   "entur.bus_only": "Nur Busse",
+  "entur.show_departure": "Abfahrtszeit statt Reisedauer anzeigen",
   "entur.list_title": "Listentitel (optional)",
   "entur.board_title": "Anzeigetitel (optional)",
   "entur.lines": "Nur diese Linien",

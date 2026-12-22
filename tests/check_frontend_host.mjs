@@ -69,6 +69,9 @@ for (const code of catalogs) {
   for (const key of ['entur.next_options', 'entur.more_entur']) assert.ok(journey.includes(strings[key]), `${code}: ${key}`);
   assert.ok(journey.includes(strings['entur.minutes'].replace('{minutes}', '10')), code);
   assert.ok(!journey.includes(strings['entur.minutes'].replace('{minutes}', '5')), code);
+  const departing = text(widgets['entur.journey']({ w: { from, to, show_departure: true } }));
+  assert.ok(departing.includes(strings['entur.minutes'].replace('{minutes}', '5')), code);
+  assert.ok(!departing.includes(strings['entur.minutes'].replace('{minutes}', '10')), code);
   const saved = text(widgets['entur.journeys']({ w: {} }));
   assert.ok(saved.includes(strings['entur.saved_help']), code);
   assert.doesNotMatch(`${departures} ${journey} ${saved}`, /entur\.(?!no\b)[a-z_]+/);
