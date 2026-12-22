@@ -7,6 +7,7 @@
   "entur.from": "Z",
   "entur.to": "Do",
   "entur.bus_only": "Tylko autobusy",
+  "entur.show_departure": "Pokaż czas odjazdu zamiast czasu podróży",
   "entur.list_title": "Tytuł listy (opcjonalnie)",
   "entur.board_title": "Tytuł tablicy (opcjonalnie)",
   "entur.lines": "Tylko te linie",

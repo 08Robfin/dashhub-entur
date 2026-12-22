@@ -34,6 +34,7 @@ def journey_fields(origin="from", destination="to"):
         stop_field(origin, "entur.from"),
         stop_field(destination, "entur.to"),
         field("bus_only", "entur.bus_only", kind="bool", default=False),
+        field("show_departure", "entur.show_departure", kind="bool", default=False),
     ]
 
 DEPARTURES = """
@@ -297,7 +298,7 @@ class Entur(Plugin):
 
     @action("journey", "entur.journey_entry", icon="branch", fields=journey_fields("origin", "destination"))
     async def journey_entry(self, title="", origin="", destination="", bus_only=False,
-                            origin_label="", destination_label=""):
+                            origin_label="", destination_label="", show_departure=False):
         await self.open_on_pc(origin=origin, destination=destination, bus_only=bus_only)
 
     def routes(self):

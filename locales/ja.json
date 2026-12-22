@@ -7,6 +7,7 @@
   "entur.from": "出発地",
   "entur.to": "目的地",
   "entur.bus_only": "バスのみ",
+  "entur.show_departure": "所要時間の代わりに出発時刻を表示",
   "entur.list_title": "リスト名（任意）",
   "entur.board_title": "表示名（任意）",
   "entur.lines": "選択した路線のみ",

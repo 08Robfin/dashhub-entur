@@ -7,6 +7,7 @@
   "entur.from": "De",
   "entur.to": "Para",
   "entur.bus_only": "Somente ônibus",
+  "entur.show_departure": "Mostrar o horário de partida em vez da duração da viagem",
   "entur.list_title": "Título da lista (opcional)",
   "entur.board_title": "Título do painel (opcional)",
   "entur.lines": "Somente estas linhas",

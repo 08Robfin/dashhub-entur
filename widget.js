@@ -176,6 +176,7 @@ function JourneyBoard({ route, back, w }) {
   const data = result.data;
   const title = routeName(route, { [route.from]: data?.from_name, [route.to]: data?.to_name });
   const items = (data?.items || []).filter(item => item.departure >= clock - 20);
+  const showDeparture = !!route.show_departure;
   return html`<section class="entur-panel" ref=${result.element}>
     <${Header} title=${title} subtitle=${t("entur.next_options")} back=${back} w=${w}/>
     <div class="entur-content">
@@ -197,7 +198,7 @@ function JourneyBoard({ route, back, w }) {
                   </span>
                 </span>`)}</span></span>
               </span>
-              <span class="entur-time">${duration}<${Icon} name="chevron-right" size=${15}/></span>
+              <span class="entur-time">${showDeparture ? relative(item.departure, clock) : duration}<${Icon} name="chevron-right" size=${15}/></span>
           </button>`;
         })}
         ${!items.length && html`<div class="entur-message">${t("entur.no_journeys")}</div>`}

@@ -9,6 +9,7 @@
   "entur.from": "From",
   "entur.to": "To",
   "entur.bus_only": "Buses only (otherwise all public transport)",
+  "entur.show_departure": "Show departure time instead of travel time",
   "entur.list_title": "List title (optional)",
   "entur.board_title": "Board title (optional)",
   "entur.lines": "Only these lines",

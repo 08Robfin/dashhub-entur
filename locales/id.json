@@ -7,6 +7,7 @@
   "entur.from": "Dari",
   "entur.to": "Ke",
   "entur.bus_only": "Hanya bus",
+  "entur.show_departure": "Tampilkan waktu keberangkatan, bukan lama perjalanan",
   "entur.list_title": "Judul daftar (opsional)",
   "entur.board_title": "Judul papan (opsional)",
   "entur.lines": "Hanya jalur ini",

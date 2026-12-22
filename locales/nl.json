@@ -7,6 +7,7 @@
   "entur.from": "Van",
   "entur.to": "Naar",
   "entur.bus_only": "Alleen bussen",
+  "entur.show_departure": "Vertrektijd tonen in plaats van reistijd",
   "entur.list_title": "Lijsttitel (optioneel)",
   "entur.board_title": "Bordtitel (optioneel)",
   "entur.lines": "Alleen deze lijnen",

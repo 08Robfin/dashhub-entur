@@ -44,7 +44,7 @@ Add an Entur widget from the editor library, select it, and use the Content pane
 
 1. Open the Stop, From or To dropdown, type at least two characters, and select a matching stop.
 2. For a stop board, leave Only these lines empty to show every line at that stop, or select one or more line filters.
-3. For a journey, choose From and To and optionally enable Buses only. Journeys can include transfers and other lines.
+3. For a journey, choose From and To and optionally enable Buses only. Journeys can include transfers and other lines. Enable Show departure time instead of travel time to show when each trip leaves (for example "5 min") in the right column instead of how long it takes.
 4. For saved journeys, choose Add an action under Saved journeys, then Entur and Saved journey. Configure one entry per journey. Add the return direction separately. Entries can be collapsed, reordered or removed using DashHub's normal controls.
 
 All changes use DashHub's normal editor saving and undo history. Configured widgets also show live data in the editor preview. Existing widgets keep displaying their saved stops and journeys; to edit an older saved list, recreate its entries in the Saved journeys field.
